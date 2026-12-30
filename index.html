@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Suite V2 | حزمة التطبيقات المتطورة</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f1626;
+      --surface-2: #162038;
+      --surface-3: #1d2a4a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #253456;
+      --accent: #6366f1;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #0ea5e9;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --code-bg: #0a0f1d;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --info: #0284c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --code-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Layout Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: start;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.12));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .nav-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+
+    .nav-btn.active .nav-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .main {
+      padding: 18px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Mobile Drawer */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 35;
+    }
+    .mobile-only { display: none; }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 270px;
+        transform: translateX(var(--drawer-offset, 105%));
+        transition: transform 0.25s ease;
+      }
+      html[dir="ltr"] .sidebar { --drawer-offset: -105%; }
+      html[dir="rtl"] .sidebar { --drawer-offset: 105%; }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .mobile-only { display: inline-flex; }
+    }
+
+    /* UI Primitives */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .kpi { font-size: 1.6rem; font-weight: 800; line-height: 1.2; margin-top: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--surface-3); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+    .btn-success { background: var(--accent-2); border-color: var(--accent-2); color: #052e16; }
+    .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .chip.active, .chip:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-end: 18px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 1. HabitForge Heatmap */
+    .heatmap-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .habit-row {
+      display: grid;
+      grid-template-columns: 200px repeat(14, 28px) 70px 44px;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      min-width: 760px;
+    }
+    .habit-row.header {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+    .day-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .day-cell:hover { border-color: var(--accent-2); transform: scale(1.08); }
+    .day-cell.done {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+    }
+
+    /* 2. CodeSnippet Vault */
+    .snippet-code {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 8px 0 0;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* 3. FocusDesk Timer */
+    .timer-ring-wrap {
+      display: grid;
+      place-items: center;
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto;
+    }
+    .timer-ring-wrap svg { transform: rotate(-90deg); width: 220px; height: 220px; }
+    .timer-digits {
+      position: absolute;
+      text-align: center;
+    }
+    .timer-digits .time {
+      font-size: 2.5rem;
+      font-weight: 800;
+      font-family: ui-monospace, monospace;
+      letter-spacing: 1px;
+    }
+
+    /* 4. PixelPalette Studio */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 700px) {
+      .palette-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .swatch {
+      height: 150px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+    .swatch:hover { transform: translateY(-2px); }
+    .swatch-tag {
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .gradient-preview {
+      height: 150px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 5. QuickInvoice Pro */
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      font-size: 0.88rem;
+    }
+    .invoice-paper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print, .toast-wrap, .backdrop { display: none !important; }
+      .shell { display: block !important; }
+      .main { padding: 0 !important; max-width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .invoice-paper, .card {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      input, select {
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+        padding: 2px 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="backdrop" class="backdrop" onclick="toggleDrawer(false)"></div>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">V2</div>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;" data-i18n="suiteTitle">Pro Suite V2</div>
+          <div class="muted" style="font-size:.76rem;" data-i18n="suiteSub">5 تطبيقات متطورة • أوفلاين</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-app="habit" onclick="switchApp('habit')">
+          <span data-i18n="navHabit">1. HabitForge Pro</span>
+          <span class="nav-badge" id="badge-habit">0%</span>
+        </button>
+        <button class="nav-btn" data-app="snippet" onclick="switchApp('snippet')">
+          <span data-i18n="navSnippet">2. CodeSnippet Vault</span>
+          <span class="nav-badge" id="badge-snippet">0</span>
+        </button>
+        <button class="nav-btn" data-app="focus" onclick="switchApp('focus')">
+          <span data-i18n="navFocus">3. FocusDesk Studio</span>
+          <span class="nav-badge" id="badge-focus">0m</span>
+        </button>
+        <button class="nav-btn" data-app="palette" onclick="switchApp('palette')">
+          <span data-i18n="navPalette">4. PixelPalette Studio</span>
+          <span class="nav-badge" id="badge-palette">0</span>
+        </button>
+        <button class="nav-btn" data-app="invoice" onclick="switchApp('invoice')">
+          <span data-i18n="navInvoice">5. QuickInvoice Pro</span>
+          <span class="nav-badge" id="badge-invoice">$0</span>
+        </button>
+      </nav>
+
+      <div class="card" style="margin-top:auto;padding:12px;background:var(--surface-2);">
+        <div class="muted" style="font-size:.78rem;" data-i18n="backupBox">النسخ الاحتياطي الموحد</div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-sm btn-success" style="flex:1;" onclick="exportBackup()" data-i18n="btnExport">تصدير JSON</button>
+          <label class="btn btn-sm" style="flex:1;margin:0;">
+            <span data-i18n="btnImport">استيراد</span>
+            <input type="file" accept="application/json" class="hidden" onchange="importBackup(event)" />
+          </label>
+        </div>
+        <button class="btn btn-sm btn-danger" style="width:100%;margin-top:8px;" onclick="resetAllData()" data-i18n="btnResetAll">إعادة ضبط الكل</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div>
+      <header class="topbar">
+        <div class="row">
+          <button class="btn btn-sm mobile-only" onclick="toggleDrawer(true)">☰</button>
+          <div>
+            <strong id="pageTitle">HabitForge Pro</strong>
+            <div class="muted" style="font-size:.76rem;" data-i18n="localSaved">محفوظ تلقائياً في المتصفح (localStorage)</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" onclick="toggleLang()" id="langBtn">EN</button>
+          <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">☀️</button>
+        </div>
+      </header>
+
+      <main class="main">
+
+        <!-- ================= APP 1: HABITFORGE PRO ================= -->
+        <section id="view-habit" class="app-view">
+          <div class="grid-3">
+            <div class="card">
+              <div class="muted" data-i18n="habitRate">نسبة إنجاز اليوم</div>
+              <div class="kpi" id="habitTodayPct">0%</div>
+              <div class="progress" style="margin-top:8px;"><span id="habitTodayBar" style="width:0%;"></span></div>
+            </div>
+            <div class="card">
+              <div class="muted" data-i18n="habitBestStreak">أطول سلسلة التزام</div>
+              <div class="kpi" id="habitBestStreak">0</div>
+              <div class="muted" data-i18n="habitDays">أيام متتالية</div>
+            </div>
+            <div class="card">
+              <div class="muted" data-i18n="habitTotal">إجمالي العادات النشطة</div>
+              <div class="kpi" id="habitTotalCount">0</div>
+              <div class="muted" data-i18n="habitTrack14">شبكة تتبع 14 يوماً</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <form onsubmit="addHabit(event)" class="row">
+              <input id="habitName" placeholder="اسم العادة الجديدة..." data-i18n-ph="habitPh" required style="flex:2;min-width:180px;" />
+              <select id="habitCat" style="flex:1;min-width:120px;">
+                <option value="صحة / Health">صحة / Health</option>
+                <option value="تطوير / Growth">تطوير / Growth</option>
+                <option value="عمل / Work">عمل / Work</option>
+                <option value="لياقة / Fitness">لياقة / Fitness</option>
+              </select>
+              <select id="habitFreq" style="width:130px;">
+                <option value="يومياً / Daily">يومياً</option>
+                <option value="5x أسبوعياً">5x أسبوعياً</option>
+                <option value="3x أسبوعياً">3x أسبوعياً</option>
+              </select>
+              <button class="btn btn-primary" type="submit" data-i18n="btnAdd">+ إضافة</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="heatmap-scroll" id="habitHeatmap"></div>
+          </div>
+        </section>
+
+        <!-- ================= APP 2: CODESNIPPET VAULT ================= -->
+        <section id="view-snippet" class="app-view hidden">
+          <div class="card">
+            <form onsubmit="addSnippet(event)" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="row">
+                <input id="snipTitle" placeholder="عنوان الكود..." data-i18n-ph="snipTitlePh" required style="flex:2;min-width:180px;" />
+                <select id="snipLang" style="width:130px;">
+                  <option>HTML</option>
+                  <option>CSS</option>
+                  <option>JS</option>
+                  <option>Python</option>
+                  <option>SQL</option>
+                </select>
+                <input id="snipTags" placeholder="وسوم (مثال: ui, api)" data-i18n-ph="snipTagsPh" style="flex:1;min-width:150px;" />
+              </div>
+              <textarea id="snipBody" rows="4" placeholder="الصق الكود هنا..." data-i18n-ph="snipBodyPh" required style="font-family:ui-monospace,monospace;direction:ltr;text-align:left;"></textarea>
+              <div class="row between">
+                <span class="muted" data-i18n="snipHint">يدعم البحث الفوري والنسخ بضغطة واحدة</span>
+                <button class="btn btn-primary" type="submit" data-i18n="btnSaveSnip">حفظ الكود</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="row between" style="margin-bottom:12px;">
+              <input id="snipSearch" type="search" oninput="renderSnippets()" placeholder="بحث في العناوين أو الوسوم أو الكود..." data-i18n-ph="snipSearchPh" style="max-width:340px;" />
+              <div class="row" id="snipFilterChips"></div>
+            </div>
+            <div class="grid-2" id="snippetGrid"></div>
+          </div>
+        </section>
+
+        <!-- ================= APP 3: FOCUSDESK STUDIO ================= -->
+        <section id="view-focus" class="app-view hidden">
+          <div class="grid-2">
+            <div class="card" style="text-align:center;">
+              <div class="row" style="justify-content:center;margin-bottom:12px;">
+                <button class="chip active" data-mode="focus" onclick="setFocusMode('focus')" data-i18n="modeFocus">تركيز (25د)</button>
+                <button class="chip" data-mode="short" onclick="setFocusMode('short')" data-i18n="modeShort">راحة قصيرة (5د)</button>
+                <button class="chip" data-mode="long" onclick="setFocusMode('long')" data-i18n="modeLong">راحة طويلة (15د)</button>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="96" fill="none" stroke="var(--surface-3)" stroke-width="12" />
+                  <circle id="focusRing" cx="110" cy="110" r="96" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" />
+                </svg>
+                <div class="timer-digits">
+                  <div class="time" id="focusDisplay">25:00</div>
+                  <div class="muted" id="focusModeLabel">Focus</div>
+                </div>
+              </div>
+
+              <div class="row" style="justify-content:center;margin-top:16px;">
+                <button class="btn btn-primary" onclick="startFocus()" id="focusStartBtn" data-i18n="btnStart">بدء</button>
+                <button class="btn" onclick="pauseFocus()" data-i18n="btnPause">إيقاف مؤقت</button>
+                <button class="btn btn-danger" onclick="resetFocus()" data-i18n="btnReset">تصفير</button>
+              </div>
+
+              <div class="row" style="justify-content:center;margin-top:14px;">
+                <span class="muted" data-i18n="customMin">دقائق مخصصة:</span>
+                <input id="focusCustomMin" type="number" min="1" max="120" value="25" style="width:76px;" onchange="applyCustomFocus()" />
+                <span class="muted">|</span>
+                <strong id="totalFocusMinLabel">0 min</strong>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <h3 style="margin:0 0 8px;" data-i18n="ambientTitle">مولد أصوات التركيز (أوفلاين - Web Audio)</h3>
+                <div class="row">
+                  <button class="chip active" data-noise="off" onclick="setAmbient('off')" data-i18n="noiseOff">إيقاف</button>
+                  <button class="chip" data-noise="white" onclick="setAmbient('white')" data-i18n="noiseWhite">ضوضاء بيضاء</button>
+                  <button class="chip" data-noise="rain" onclick="setAmbient('rain')" data-i18n="noiseRain">مطر هادئ</button>
+                </div>
+                <div class="row" style="margin-top:10px;">
+                  <span class="muted" data-i18n="volume">مستوى الصوت</span>
+                  <input id="noiseVol" type="range" min="0" max="1" step="0.02" value="0.2" oninput="updateAmbientVolume()" style="flex:1;" />
+                </div>
+              </div>
+
+              <hr style="border:0;border-top:1px solid var(--border);margin:0;" />
+
+              <div>
+                <h3 style="margin:0 0 8px;" data-i18n="sessionTasks">مهام الجلسة السريعة</h3>
+                <form onsubmit="addFocusTask(event)" class="row" style="margin-bottom:10px;">
+                  <input id="focusTaskInput" placeholder="أضف مهمة للجلسة..." data-i18n-ph="focusTaskPh" required style="flex:1;" />
+                  <button class="btn btn-success" type="submit">+</button>
+                </form>
+                <div id="focusTaskList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= APP 4: PIXELPALETTE STUDIO ================= -->
+        <section id="view-palette" class="app-view hidden">
+          <div class="card">
+            <div class="row between" style="margin-bottom:12px;">
+              <h3 style="margin:0;" data-i18n="paletteTitle">مولد الألوان المتناسقة (اضغط على HEX للنسخ)</h3>
+              <div class="row">
+                <button class="btn btn-primary" onclick="generatePalette()" data-i18n="btnGenPalette">توليد باليت جديدة</button>
+                <button class="btn btn-success" onclick="saveCurrentPalette()" data-i18n="btnSavePalette">حفظ للمفضلة</button>
+              </div>
+            </div>
+            <div class="palette-grid" id="paletteSwatches"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin:0 0 10px;" data-i18n="gradTitle">منشئ تدرج CSS (Gradient Builder)</h3>
+              <div class="gradient-preview" id="gradPreview">linear-gradient(135deg, #6366f1, #10b981)</div>
+              <div class="row" style="margin-top:12px;">
+                <label class="muted">Color 1 <input id="gradC1" type="color" value="#6366f1" oninput="updateGradient()" style="width:52px;height:36px;padding:2px;" /></label>
+                <label class="muted">Color 2 <input id="gradC2" type="color" value="#10b981" oninput="updateGradient()" style="width:52px;height:36px;padding:2px;" /></label>
+                <label class="muted" style="flex:1;min-width:140px;"><span data-i18n="angle">الزاوية</span>: <strong id="gradAngleVal">135°</strong>
+                  <input id="gradAngle" type="range" min="0" max="360" value="135" oninput="updateGradient()" />
+                </label>
+              </div>
+              <div class="row between" style="margin-top:10px;">
+                <code id="gradCssText" style="font-size:.82rem;color:var(--accent-2);direction:ltr;">background: linear-gradient(135deg, #6366f1, #10b981);</code>
+                <button class="btn btn-sm btn-primary" onclick="copyText(document.getElementById('gradCssText').textContent)" data-i18n="btnCopyCss">نسخ CSS</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin:0 0 10px;" data-i18n="favPalettes">الباليتات المحفوظة</h3>
+              <div id="savedPalettes" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= APP 5: QUICKINVOICE PRO ================= -->
+        <section id="view-invoice" class="app-view hidden">
+          <div class="row between no-print">
+            <div class="muted" data-i18n="invHint">جاهزة للطباعة أو الحفظ كـ PDF مباشرة</div>
+            <div class="row">
+              <button class="btn btn-primary" onclick="addInvItem()" data-i18n="btnAddRow">+ إضافة بند</button>
+              <button class="btn btn-success" onclick="window.print()" data-i18n="btnPrintPdf">طباعة / حفظ PDF</button>
+            </div>
+          </div>
+
+          <div class="invoice-paper">
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div>
+                <label class="muted" data-i18n="invClient">اسم العميل</label>
+                <input id="invClient" oninput="saveInvMeta()" />
+              </div>
+              <div>
+                <label class="muted" data-i18n="invNumber">رقم الفاتورة</label>
+                <input id="invNumber" oninput="saveInvMeta()" />
+              </div>
+              <div>
+                <label class="muted" data-i18n="invDate">التاريخ</label>
+                <input id="invDate" type="date" oninput="saveInvMeta()" />
+              </div>
+              <div>
+                <label class="muted" data-i18n="invCurrency">العملة</label>
+                <select id="invCurrency" onchange="saveInvMeta()">
+                  <option value="EGP">EGP</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="SAR">SAR</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted" data-i18n="invTax">الضريبة (%)</label>
+                <input id="invTax" type="number" min="0" step="0.5" oninput="saveInvMeta()" />
+              </div>
+              <div>
+                <label class="muted" data-i18n="invDiscount">الخصم (%)</label>
+                <input id="invDiscount" type="number" min="0" step="0.5" oninput="saveInvMeta()" />
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="invDesc">الوصف</th>
+                    <th style="width:95px;" data-i18n="invQty">الكمية</th>
+                    <th style="width:130px;" data-i18n="invPrice">سعر الوحدة</th>
+                    <th style="width:130px;" data-i18n="invTotal">الإجمالي</th>
+                    <th class="no-print" style="width:50px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="invBody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+              <div style="min-width:260px;display:flex;flex-direction:column;gap:6px;font-size:.92rem;">
+                <div class="row between"><span class="muted" data-i18n="subTotal">المجموع الفرعي:</span><strong id="invSub">0</strong></div>
+                <div class="row between"><span class="muted" data-i18n="taxVal">الضريبة:</span><strong id="invTaxVal">0</strong></div>
+                <div class="row between"><span class="muted" data-i18n="discVal">الخصم:</span><strong id="invDiscVal" style="color:var(--danger);">0</strong></div>
+                <hr style="border:0;border-top:1px solid var(--border);width:100%;" />
+                <div class="row between" style="font-size:1.2rem;"><strong data-i18n="grandTotal">الإجمالي النهائي:</strong><strong id="invGrand" style="color:var(--accent-2);">0</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // ---------- Storage Keys & Defaults ----------
+    const STORE_KEY = 'pro_suite_v2_state';
+
+    function getLastNDates(n) {
+      const arr = [];
+      const d = new Date();
+      for (let i = n - 1; i >= 0; i--) {
+        const x = new Date(d);
+        x.setDate(d.getDate() - i);
+        arr.push(x.toISOString().slice(0, 10));
+      }
+      return arr;
+    }
+
+    const TODAY = new Date().toISOString().slice(0, 10);
+    const DAYS14 = getLastNDates(14);
+
+    const DEFAULT_STATE = {
+      lang: 'ar',
+      theme: 'dark',
+      activeApp: 'habit',
+      habits: [
+        { id: 1, name: 'قراءة 20 دقيقة', cat: 'تطوير / Growth', freq: 'يومياً / Daily', logs: { [DAYS14[13]]: true, [DAYS14[12]]: true, [DAYS14[11]]: true, [DAYS14[9]]: true } },
+        { id: 2, name: 'ممارسة الرياضة', cat: 'لياقة / Fitness', freq: '5x أسبوعياً', logs: { [DAYS14[13]]: true, [DAYS14[10]]: true, [DAYS14[8]]: true } },
+        { id: 3, name: 'شرب 2 لتر ماء', cat: 'صحة / Health', freq: 'يومياً / Daily', logs: { [DAYS14[12]]: true, [DAYS14[11]]: true, [DAYS14[10]]: true, [DAYS14[13]]: true } }
+      ],
+      snippets: [
+        {
+          id: 101,
+          title: 'Fetch JSON Helper',
+          lang: 'JS',
+          tags: ['api', 'async'],
+          code: `async function getJSON(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(res.statusText);\n  return res.json();\n}`
+        },
+        {
+          id: 102,
+          title: 'CSS Responsive Grid',
+          lang: 'CSS',
+          tags: ['layout', 'grid'],
+          code: `.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n  gap: 16px;\n}`
+        },
+        {
+          id: 103,
+          title: 'Active Users Query',
+          lang: 'SQL',
+          tags: ['db', 'users'],
+          code: `SELECT id, name, email\nFROM users\nWHERE is_active = 1\nORDER BY created_at DESC;`
+        }
+      ],
+      focus: {
+        totalMinutes: 75,
+        tasks: [
+          { id: 1, text: 'مراجعة التصميم النهائي', done: true },
+          { id: 2, text: 'إنهاء تقرير المشروع', done: false }
+        ]
+      },
+      palette: {
+        current: [
+          { hex: '#6366f1', locked: false },
+          { hex: '#4f46e5', locked: false },
+          { hex: '#0ea5e9', locked: false },
+          { hex: '#10b981', locked: false },
+          { hex: '#f59e0b', locked: false }
+        ],
+        saved: [
+          ['#0f172a', '#1e293b', '#6366f1', '#10b981', '#f8fafc']
+        ],
+        grad: { c1: '#6366f1', c2: '#10b981', angle: 135 }
+      },
+      invoice: {
+        client: 'شركة النور للتقنية / Al-Noor Tech',
+        number: 'INV-2026-0042',
+        date: TODAY,
+        currency: 'EGP',
+        tax: 14,
+        discount: 5,
+        items: [
+          { id: 1, desc: 'تصميم وتطوير واجهة موقع', qty: 1, price: 6500 },
+          { id: 2, desc: 'تحسين الأداء وSEO', qty: 2, price: 1200 }
+        ]
+      }
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    })();
+
+    const saveState = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+    // ---------- I18N Dictionary ----------
+    const I18N = {
+      ar: {
+        suiteTitle: 'Pro Suite V2',
+        suiteSub: '5 تطبيقات متطورة • أوفلاين',
+        navHabit: '1. متتبع العادات',
+        navSnippet: '2. خزنة الأكواد',
+        navFocus: '3. استوديو التركيز',
+        navPalette: '4. مختبر الألوان',
+        navInvoice: '5. منشئ الفواتير',
+        backupBox: 'النسخ الاحتياطي الموحد',
+        btnExport: 'تصدير JSON',
+        btnImport: 'استيراد',
+        btnResetAll: 'إعادة ضبط الكل',
+        localSaved: 'محفوظ تلقائياً في المتصفح (localStorage)',
+        habitRate: 'نسبة إنجاز اليوم',
+        habitBestStreak: 'أطول سلسلة التزام',
+        habitDays: 'أيام متتالية',
+        habitTotal: 'إجمالي العادات النشطة',
+        habitTrack14: 'شبكة تتبع 14 يوماً',
+        habitPh: 'اسم العادة الجديدة...',
+        btnAdd: '+ إضافة',
+        snipTitlePh: 'عنوان الكود...',
+        snipTagsPh: 'وسوم (مثال: ui, api)',
+        snipBodyPh: 'الصق الكود هنا...',
+        snipHint: 'يدعم البحث الفوري والنسخ بضغطة واحدة',
+        btnSaveSnip: 'حفظ الكود',
+        snipSearchPh: 'بحث في العناوين أو الوسوم أو الكود...',
+        modeFocus: 'تركيز (25د)',
+        modeShort: 'راحة قصيرة (5د)',
+        modeLong: 'راحة طويلة (15د)',
+        btnStart: 'بدء',
+        btnPause: 'إيقاف مؤقت',
+        btnReset: 'تصفير',
+        customMin: 'دقائق مخصصة:',
+        ambientTitle: 'مولد أصوات التركيز (أوفلاين - Web Audio)',
+        noiseOff: 'إيقاف',
+        noiseWhite: 'ضوضاء بيضاء',
+        noiseRain: 'مطر هادئ',
+        volume: 'مستوى الصوت',
+        sessionTasks: 'مهام الجلسة السريعة',
+        focusTaskPh: 'أضف مهمة للجلسة...',
+        paletteTitle: 'مولد الألوان المتناسقة (اضغط على HEX للنسخ)',
+        btnGenPalette: 'توليد باليت جديدة',
+        btnSavePalette: 'حفظ للمفضلة',
+        gradTitle: 'منشئ تدرج CSS (Gradient Builder)',
+        angle: 'الزاوية',
+        btnCopyCss: 'نسخ CSS',
+        favPalettes: 'الباليتات المحفوظة',
+        invHint: 'جاهزة للطباعة أو الحفظ كـ PDF مباشرة',
+        btnAddRow: '+ إضافة بند',
+        btnPrintPdf: 'طباعة / حفظ PDF',
+        invClient: 'اسم العميل',
+        invNumber: 'رقم الفاتورة',
+        invDate: 'التاريخ',
+        invCurrency: 'العملة',
+        invTax: 'الضريبة (%)',
+        invDiscount: 'الخصم (%)',
+        invDesc: 'الوصف',
+        invQty: 'الكمية',
+        invPrice: 'سعر الوحدة',
+        invTotal: 'الإجمالي',
+        subTotal: 'المجموع الفرعي:',
+        taxVal: 'الضريبة:',
+        discVal: 'الخصم:',
+        grandTotal: 'الإجمالي النهائي:'
+      },
+      en: {
+        suiteTitle: 'Pro Suite V2',
+        suiteSub: '5 Advanced Apps • Offline',
+        navHabit: '1. HabitForge Pro',
+        navSnippet: '2. CodeSnippet Vault',
+        navFocus: '3. FocusDesk Studio',
+        navPalette: '4. PixelPalette Studio',
+        navInvoice: '5. QuickInvoice Pro',
+        backupBox: 'Unified Backup',
+        btnExport: 'Export JSON',
+        btnImport: 'Import',
+        btnResetAll: 'Reset All',
+        localSaved: 'Auto-saved in browser (localStorage)',
+        habitRate: "Today's Completion",
+        habitBestStreak: 'Best Active Streak',
+        habitDays: 'consecutive days',
+        habitTotal: 'Active Habits',
+        habitTrack14: '14-day heatmap grid',
+        habitPh: 'New habit name...',
+        btnAdd: '+ Add',
+        snipTitlePh: 'Snippet title...',
+        snipTagsPh: 'Tags (e.g. ui, api)',
+        snipBodyPh: 'Paste your code here...',
+        snipHint: 'Instant search & one-click copy',
+        btnSaveSnip: 'Save Snippet',
+        snipSearchPh: 'Search title, tags, or code...',
+        modeFocus: 'Focus (25m)',
+        modeShort: 'Short Break (5m)',
+        modeLong: 'Long Break (15m)',
+        btnStart: 'Start',
+        btnPause: 'Pause',
+        btnReset: 'Reset',
+        customMin: 'Custom min:',
+        ambientTitle: 'Ambient Sound Generator (Offline Web Audio)',
+        noiseOff: 'Off',
+        noiseWhite: 'White Noise',
+        noiseRain: 'Soft Rain',
+        volume: 'Volume',
+        sessionTasks: 'Session Quick Tasks',
+        focusTaskPh: 'Add a quick task...',
+        paletteTitle: 'Harmonious Color Generator (Click HEX to copy)',
+        btnGenPalette: 'Generate Palette',
+        btnSavePalette: 'Save Favorite',
+        gradTitle: 'CSS Gradient Builder',
+        angle: 'Angle',
+        btnCopyCss: 'Copy CSS',
+        favPalettes: 'Saved Palettes',
+        invHint: 'Print-ready & Save as PDF layout',
+        btnAddRow: '+ Add Item',
+        btnPrintPdf: 'Print / Save PDF',
+        invClient: 'Client Name',
+        invNumber: 'Invoice #',
+        invDate: 'Date',
+        invCurrency: 'Currency',
+        invTax: 'Tax (%)',
+        invDiscount: 'Discount (%)',
+        invDesc: 'Description',
+        invQty: 'Qty',
+        invPrice: 'Unit Price',
+        invTotal: 'Total',
+        subTotal: 'Subtotal:',
+        taxVal: 'Tax:',
+        discVal: 'Discount:',
+        grandTotal: 'Grand Total:'
+      }
+    };
+
+    function toast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => toast(state.lang === 'ar' ? 'تم النسخ!' : 'Copied!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(state.lang === 'ar' ? 'تم النسخ!' : 'Copied!');
+      }
+    }
+
+    // ---------- Shell / Theme / Lang ----------
+    function toggleDrawer(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function applyPrefs() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dataset.theme = state.theme;
+      document.getElementById('langBtn').textContent = state.lang === 'ar' ? 'EN' : 'AR';
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        if (dict[el.dataset.i18nPh]) el.placeholder = dict[el.dataset.i18nPh];
+      });
+      switchApp(state.activeApp || 'habit', false);
+    }
+
+    function toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); applyPrefs(); }
+    function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyPrefs(); }
+
+    function switchApp(app, persist = true) {
+      state.activeApp = app;
+      if (persist) saveState();
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${app}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.app === app));
+      const titles = {
+        habit: I18N[state.lang].navHabit,
+        snippet: I18N[state.lang].navSnippet,
+        focus: I18N[state.lang].navFocus,
+        palette: I18N[state.lang].navPalette,
+        invoice: I18N[state.lang].navInvoice
+      };
+      document.getElementById('pageTitle').textContent = titles[app] || app;
+      toggleDrawer(false);
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const doneToday = state.habits.filter(h => h.logs && h.logs[TODAY]).length;
+      const pct = state.habits.length ? Math.round((doneToday / state.habits.length) * 100) : 0;
+      document.getElementById('badge-habit').textContent = pct + '%';
+      document.getElementById('badge-snippet').textContent = state.snippets.length;
+      document.getElementById('badge-focus').textContent = state.focus.totalMinutes + 'm';
+      document.getElementById('badge-palette').textContent = state.palette.saved.length;
+      const invTotals = calcInvoiceTotals();
+      document.getElementById('badge-invoice').textContent = `${invTotals.grand.toFixed(0)} ${state.invoice.currency}`;
+    }
+
+    // ---------- Unified Backup ----------
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pro_suite_v2_backup_${TODAY}.json`;
+      a.click();
+      toast(state.lang === 'ar' ? 'تم تصدير النسخة الاحتياطية' : 'Backup exported');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          renderAll();
+          applyPrefs();
+          toast(state.lang === 'ar' ? 'تم استيراد البيانات بنجاح' : 'Backup imported');
+        } catch {
+          toast(state.lang === 'ar' ? 'ملف JSON غير صالح' : 'Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      applyPrefs();
+      toast(state.lang === 'ar' ? 'تمت إعادة ضبط جميع التطبيقات' : 'All data reset');
+    }
+
+    // ---------- APP 1: HABITFORGE PRO ----------
+    function calcStreak(logs) {
+      let s = 0;
+      for (let i = DAYS14.length - 1; i >= 0; i--) {
+        if (logs && logs[DAYS14[i]]) s++;
+        else if (i < DAYS14.length - 1) break;
+      }
+      return s;
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const name = document.getElementById('habitName').value.trim();
+      if (!name) return;
+      state.habits.unshift({
+        id: Date.now(),
+        name,
+        cat: document.getElementById('habitCat').value,
+        freq: document.getElementById('habitFreq').value,
+        logs: {}
+      });
+      document.getElementById('habitName').value = '';
+      saveState();
+      renderHabits();
+      toast(state.lang === 'ar' ? 'تمت إضافة العادة' : 'Habit added');
+    }
+
+    function toggleHabitDay(id, day) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      if (!h.logs) h.logs = {};
+      h.logs[day] = !h.logs[day];
+      saveState();
+      renderHabits();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+      renderHabits();
+    }
+
+    function renderHabits() {
+      const doneToday = state.habits.filter(h => h.logs && h.logs[TODAY]).length;
+      const pct = state.habits.length ? Math.round((doneToday / state.habits.length) * 100) : 0;
+      let best = 0;
+      state.habits.forEach(h => { best = Math.max(best, calcStreak(h.logs)); });
+
+      document.getElementById('habitTodayPct').textContent = pct + '%';
+      document.getElementById('habitTodayBar').style.width = pct + '%';
+      document.getElementById('habitBestStreak').textContent = best;
+      document.getElementById('habitTotalCount').textContent = state.habits.length;
+
+      const headerDays = DAYS14.map(d => `<div>${d.slice(8)}</div>`).join('');
+      const rows = state.habits.map(h => {
+        const streak = calcStreak(h.logs);
+        const cells = DAYS14.map(d => `<button class="day-cell ${h.logs && h.logs[d] ? 'done' : ''}" title="${d}" onclick="toggleHabitDay(${h.id}, '${d}')"></button>`).join('');
+        return `
+          <div class="habit-row">
+            <div>
+              <div style="font-weight:700;font-size:.88rem;">${h.name}</div>
+              <div class="muted" style="font-size:.73rem;">${h.cat} • ${h.freq}</div>
+            </div>
+            ${cells}
+            <div style="text-align:center;font-weight:800;color:var(--accent-2);">🔥 ${streak}</div>
+            <div style="text-align:center;"><button class="btn btn-sm btn-danger" onclick="deleteHabit(${h.id})">✕</button></div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('habitHeatmap').innerHTML = `
+        <div class="habit-row header">
+          <div style="text-align:start;">${state.lang === 'ar' ? 'العادة' : 'Habit'}</div>
+          ${headerDays}
+          <div>${state.lang === 'ar' ? 'سلسلة' : 'Streak'}</div>
+          <div></div>
+        </div>
+        ${rows || `<div class="muted" style="padding:18px;text-align:center;">${state.lang === 'ar' ? 'لا توجد عادات بعد' : 'No habits yet'}</div>`}
+      `;
+      updateBadges();
+    }
+
+    // ---------- APP 2: CODESNIPPET VAULT ----------
+    let snipFilterLang = 'All';
+    const SNIP_LANGS = ['All', 'HTML', 'CSS', 'JS', 'Python', 'SQL'];
+
+    function addSnippet(e) {
+      e.preventDefault();
+      const title = document.getElementById('snipTitle').value.trim();
+      const lang = document.getElementById('snipLang').value;
+      const tags = document.getElementById('snipTags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const code = document.getElementById('snipBody').value;
+      if (!title || !code) return;
+      state.snippets.unshift({ id: Date.now(), title, lang, tags, code });
+      e.target.reset();
+      saveState();
+      renderSnippets();
+      toast(state.lang === 'ar' ? 'تم حفظ الكود' : 'Snippet saved');
+    }
+
+    function deleteSnippet(id) {
+      state.snippets = state.snippets.filter(s => s.id !== id);
+      saveState();
+      renderSnippets();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderSnippets() {
+      document.getElementById('snipFilterChips').innerHTML = SNIP_LANGS.map(l =>
+        `<button class="chip ${snipFilterLang === l ? 'active' : ''}" onclick="snipFilterLang='${l}';renderSnippets();">${l}</button>`
+      ).join('');
+
+      const q = document.getElementById('snipSearch').value.trim().toLowerCase();
+      const list = state.snippets.filter(s => {
+        const matchLang = snipFilterLang === 'All' || s.lang === snipFilterLang;
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.tags.some(t => t.toLowerCase().includes(q));
+        return matchLang && matchQ;
+      });
+
+      document.getElementById('snippetGrid').innerHTML = list.map(s => `
+        <div class="card" style="background:var(--surface-2);padding:12px;">
+          <div class="row between">
+            <div>
+              <strong>${escapeHtml(s.title)}</strong>
+              <div class="row" style="margin-top:4px;">
+                <span class="chip active" style="padding:2px 8px;font-size:.7rem;">${s.lang}</span>
+                ${s.tags.map(t => `<span class="muted" style="font-size:.75rem;">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="copyText(state.snippets.find(x=>x.id===${s.id}).code)">${state.lang === 'ar' ? 'نسخ' : 'Copy'}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSnippet(${s.id})">✕</button>
+            </div>
+          </div>
+          <pre class="snippet-code">${escapeHtml(s.code)}</pre>
+        </div>
+      `).join('') || `<div class="muted">${state.lang === 'ar' ? 'لا توجد نتائج مطابقة' : 'No matching snippets'}</div>`;
+      updateBadges();
+    }
+
+    // ---------- APP 3: FOCUSDESK STUDIO ----------
+    const RING_LEN = 2 * Math.PI * 96;
+    let focusMode = 'focus';
+    let focusTotalSec = 25 * 60;
+    let focusLeftSec = 25 * 60;
+    let focusInterval = null;
+
+    let audioCtx = null, noiseSource = null, noiseGain = null, noiseMode = 'off';
+
+    function setFocusMode(mode) {
+      pauseFocus();
+      focusMode = mode;
+      const mins = mode === 'focus' ? 25 : mode === 'short' ? 5 : 15;
+      focusTotalSec = mins * 60;
+      focusLeftSec = focusTotalSec;
+      document.getElementById('focusCustomMin').value = mins;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      renderFocusTimer();
+    }
+
+    function applyCustomFocus() {
+      pauseFocus();
+      const mins = Math.max(1, Math.min(120, +document.getElementById('focusCustomMin').value || 25));
+      focusTotalSec = mins * 60;
+      focusLeftSec = focusTotalSec;
+      renderFocusTimer();
+    }
+
+    function startFocus() {
+      if (focusInterval) return;
+      focusInterval = setInterval(() => {
+        if (focusLeftSec > 0) {
+          focusLeftSec--;
+          renderFocusTimer();
+        } else {
+          pauseFocus();
+          if (focusMode === 'focus') {
+            state.focus.totalMinutes += Math.round(focusTotalSec / 60);
+            saveState();
+            updateBadges();
+          }
+          toast(state.lang === 'ar' ? 'انتهت الجلسة! أحسنت' : 'Session complete!');
+          renderFocusTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseFocus() { clearInterval(focusInterval); focusInterval = null; }
+    function resetFocus() { pauseFocus(); focusLeftSec = focusTotalSec; renderFocusTimer(); }
+
+    function renderFocusTimer() {
+      const m = String(Math.floor(focusLeftSec / 60)).padStart(2, '0');
+      const s = String(focusLeftSec % 60).padStart(2, '0');
+      document.getElementById('focusDisplay').textContent = `${m}:${s}`;
+      document.getElementById('focusModeLabel').textContent = focusMode.toUpperCase();
+      document.getElementById('totalFocusMinLabel').textContent = `${state.focus.totalMinutes} min`;
+      const ratio = focusTotalSec > 0 ? focusLeftSec / focusTotalSec : 0;
+      document.getElementById('focusRing').style.strokeDashoffset = RING_LEN * (1 - ratio);
+    }
+
+    function setAmbient(mode) {
+      noiseMode = mode;
+      document.querySelectorAll('[data-noise]').forEach(b => b.classList.toggle('active', b.dataset.noise === mode));
+      if (noiseSource) { try { noiseSource.stop(); } catch {} noiseSource = null; }
+      if (mode === 'off') return;
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const out = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (mode === 'rain') {
+          out[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = out[i];
+          out[i] *= 2.5;
+        } else {
+          out[i] = white * 0.4;
+        }
+      }
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+      noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = parseFloat(document.getElementById('noiseVol').value);
+      noiseSource.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noiseSource.start();
+    }
+
+    function updateAmbientVolume() {
+      if (noiseGain) noiseGain.gain.value = parseFloat(document.getElementById('noiseVol').value);
+    }
+
+    function addFocusTask(e) {
+      e.preventDefault();
+      const text = document.getElementById('focusTaskInput').value.trim();
+      if (!text) return;
+      state.focus.tasks.unshift({ id: Date.now(), text, done: false });
+      document.getElementById('focusTaskInput').value = '';
+      saveState();
+      renderFocusTasks();
+    }
+
+    function toggleFocusTask(id) {
+      const t = state.focus.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderFocusTasks(); }
+    }
+
+    function deleteFocusTask(id) {
+      state.focus.tasks = state.focus.tasks.filter(x => x.id !== id);
+      saveState();
+      renderFocusTasks();
+    }
+
+    function renderFocusTasks() {
+      document.getElementById('focusTaskList').innerHTML = state.focus.tasks.map(t => `
+        <div class="row between" style="background:var(--surface-2);padding:8px 10px;border-radius:9px;">
+          <label class="row" style="cursor:pointer;flex:1;">
+            <input type="checkbox" style="width:auto;" ${t.done ? 'checked' : ''} onchange="toggleFocusTask(${t.id})" />
+            <span style="${t.done ? 'text-decoration:line-through;opacity:.6;' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+          <button class="btn btn-sm btn-danger" onclick="deleteFocusTask(${t.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- APP 4: PIXELPALETTE STUDIO ----------
+    function randomHex() {
+      return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+    }
+
+    function generatePalette() {
+      state.palette.current = state.palette.current.map(c => c.locked ? c : { hex: randomHex(), locked: false });
+      saveState();
+      renderPalette();
+    }
+
+    function toggleLock(idx) {
+      state.palette.current[idx].locked = !state.palette.current[idx].locked;
+      saveState();
+      renderPalette();
+    }
+
+    function saveCurrentPalette() {
+      state.palette.saved.unshift(state.palette.current.map(c => c.hex));
+      saveState();
+      renderPalette();
+      toast(state.lang === 'ar' ? 'تم حفظ الباليت' : 'Palette saved');
+    }
+
+    function deleteSavedPalette(idx) {
+      state.palette.saved.splice(idx, 1);
+      saveState();
+      renderPalette();
+    }
+
+    function updateGradient() {
+      const c1 = document.getElementById('gradC1').value;
+      const c2 = document.getElementById('gradC2').value;
+      const angle = document.getElementById('gradAngle').value;
+      state.palette.grad = { c1, c2, angle };
+      saveState();
+      const grad = `linear-gradient(${angle}deg, ${c1}, ${c2})`;
+      document.getElementById('gradPreview').style.background = grad;
+      document.getElementById('gradPreview').textContent = grad;
+      document.getElementById('gradAngleVal').textContent = `${angle}°`;
+      document.getElementById('gradCssText').textContent = `background: ${grad};`;
+    }
+
+    function renderPalette() {
+      document.getElementById('paletteSwatches').innerHTML = state.palette.current.map((c, i) => `
+        <div class="swatch" style="background:${c.hex};">
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-sm" style="background:rgba(0,0,0,0.45);color:#fff;border-color:transparent;" onclick="toggleLock(${i})">${c.locked ? '🔒' : '🔓'}</button>
+          </div>
+          <div class="swatch-tag" onclick="copyText('${c.hex.toUpperCase()}')">${c.hex.toUpperCase()}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('savedPalettes').innerHTML = state.palette.saved.map((arr, idx) => `
+        <div class="row between" style="background:var(--surface-2);padding:8px;border-radius:10px;">
+          <div class="row" style="gap:4px;">
+            ${arr.map(h => `<div title="${h}" onclick="copyText('${h}')" style="width:28px;height:28px;border-radius:6px;background:${h};cursor:pointer;border:1px solid var(--border);"></div>`).join('')}
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteSavedPalette(${idx})">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('gradC1').value = state.palette.grad.c1;
+      document.getElementById('gradC2').value = state.palette.grad.c2;
+      document.getElementById('gradAngle').value = state.palette.grad.angle;
+      updateGradient();
+      updateBadges();
+    }
+
+    // ---------- APP 5: QUICKINVOICE PRO ----------
+    function calcInvoiceTotals() {
+      const sub = state.invoice.items.reduce((sum, item) => sum + ((+item.qty || 0) * (+item.price || 0)), 0);
+      const tax = sub * ((+state.invoice.tax || 0) / 100);
+      const disc = sub * ((+state.invoice.discount || 0) / 100);
+      return { sub, tax, disc, grand: Math.max(0, sub + tax - disc) };
+    }
+
+    function saveInvMeta() {
+      state.invoice.client = document.getElementById('invClient').value;
+      state.invoice.number = document.getElementById('invNumber').value;
+      state.invoice.date = document.getElementById('invDate').value;
+      state.invoice.currency = document.getElementById('invCurrency').value;
+      state.invoice.tax = parseFloat(document.getElementById('invTax').value) || 0;
+      state.invoice.discount = parseFloat(document.getElementById('invDiscount').value) || 0;
+      saveState();
+      renderInvoiceTotals();
+    }
+
+    function addInvItem() {
+      state.invoice.items.push({ id: Date.now(), desc: state.lang === 'ar' ? 'بند جديد' : 'New Service', qty: 1, price: 0 });
+      saveState();
+      renderInvoice();
+    }
+
+    function updateInvItem(id, field, val) {
+      const item = state.invoice.items.find(x => x.id === id);
+      if (!item) return;
+      item[field] = field === 'desc' ? val : (parseFloat(val) || 0);
+      saveState();
+      const rowTotal = document.getElementById(`inv-row-total-${id}`);
+      if (rowTotal) rowTotal.textContent = (item.qty * item.price).toFixed(2);
+      renderInvoiceTotals();
+    }
+
+    function deleteInvItem(id) {
+      state.invoice.items = state.invoice.items.filter(x => x.id !== id);
+      saveState();
+      renderInvoice();
+    }
+
+    function renderInvoiceTotals() {
+      const { sub, tax, disc, grand } = calcInvoiceTotals();
+      const cur = state.invoice.currency;
+      document.getElementById('invSub').textContent = `${sub.toFixed(2)} ${cur}`;
+      document.getElementById('invTaxVal').textContent = `+${tax.toFixed(2)} ${cur}`;
+      document.getElementById('invDiscVal').textContent = `-${disc.toFixed(2)} ${cur}`;
+      document.getElementById('invGrand').textContent = `${grand.toFixed(2)} ${cur}`;
+      updateBadges();
+    }
+
+    function renderInvoice() {
+      document.getElementById('invClient').value = state.invoice.client;
+      document.getElementById('invNumber').value = state.invoice.number;
+      document.getElementById('invDate').value = state.invoice.date;
+      document.getElementById('invCurrency').value = state.invoice.currency;
+      document.getElementById('invTax').value = state.invoice.tax;
+      document.getElementById('invDiscount').value = state.invoice.discount;
+
+      document.getElementById('invBody').innerHTML = state.invoice.items.map(it => `
+        <tr>
+          <td><input value="${escapeHtml(it.desc)}" oninput="updateInvItem(${it.id}, 'desc', this.value)" /></td>
+          <td><input type="number" min="0" step="1" value="${it.qty}" oninput="updateInvItem(${it.id}, 'qty', this.value)" /></td>
+          <td><input type="number" min="0" step="0.01" value="${it.price}" oninput="updateInvItem(${it.id}, 'price', this.value)" /></td>
+          <td id="inv-row-total-${it.id}" style="font-weight:700;">${(it.qty * it.price).toFixed(2)}</td>
+          <td class="no-print"><button class="btn btn-sm btn-danger" onclick="deleteInvItem(${it.id})">✕</button></td>
+        </tr>
+      `).join('');
+      renderInvoiceTotals();
+    }
+
+    function renderAll() {
+      renderHabits();
+      renderSnippets();
+      renderFocusTimer();
+      renderFocusTasks();
+      renderPalette();
+      renderInvoice();
+    }
+
+    // Boot
+    renderAll();
+    applyPrefs();
+  </script>
+</body>
+</html>
